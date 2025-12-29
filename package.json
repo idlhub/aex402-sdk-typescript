@@ -1,0 +1,60 @@
+{
+  "name": "@aex402/sdk",
+  "version": "0.2.0",
+  "description": "TypeScript SDK for AeX402 AMM - Hybrid StableSwap with Virtual Pools on Solana",
+  "main": "dist/index.js",
+  "module": "dist/index.mjs",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "require": "./dist/index.js",
+      "import": "./dist/index.mjs",
+      "types": "./dist/index.d.ts"
+    }
+  },
+  "files": [
+    "dist",
+    "src"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "clean": "rm -rf dist",
+    "test": "jest",
+    "lint": "eslint src --ext .ts",
+    "prepublishOnly": "npm run clean && npm run build"
+  },
+  "dependencies": {
+    "@solana/spl-token": "^0.3.9",
+    "@solana/web3.js": "^1.87.0",
+    "bn.js": "^5.2.1"
+  },
+  "devDependencies": {
+    "@types/bn.js": "^5.1.5",
+    "@types/jest": "^30.0.0",
+    "@types/node": "^20.10.0",
+    "jest": "^30.2.0",
+    "ts-jest": "^29.4.6",
+    "typescript": "^5.3.0"
+  },
+  "peerDependencies": {
+    "@solana/web3.js": "^1.87.0"
+  },
+  "keywords": [
+    "solana",
+    "amm",
+    "stableswap",
+    "defi",
+    "aex402",
+    "bonding-curve",
+    "virtual-pool",
+    "token-launch"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/openSVM/ammasm"
+  },
+  "license": "MIT",
+  "engines": {
+    "node": ">=16"
+  }
+}
