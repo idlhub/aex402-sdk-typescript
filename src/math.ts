@@ -17,11 +17,17 @@ const FEE_DENOMINATOR = new BN(10000);
  * Uses Newton's method iteration
  */
 export function calcD(x: BN, y: BN, amp: BN): BN | null {
+  // Guard against division by zero
+  if (x.isZero() || y.isZero()) return new BN(0);
+
   const s = x.add(y);
   if (s.isZero()) return new BN(0);
 
   let d = s.clone();
   const ann = amp.mul(FOUR); // A * n^n where n=2
+
+  // Guard against zero amp
+  if (ann.isZero()) return null;
 
   for (let i = 0; i < NEWTON_ITERATIONS; i++) {
     // d_p = d^3 / (4 * x * y)
@@ -50,7 +56,13 @@ export function calcD(x: BN, y: BN, amp: BN): BN | null {
  * Calculate output amount y given input x for swap
  */
 export function calcY(xNew: BN, d: BN, amp: BN): BN | null {
+  // Guard against division by zero
+  if (xNew.isZero()) return null;
+
   const ann = amp.mul(FOUR);
+
+  // Guard against zero amp
+  if (ann.isZero()) return null;
 
   // c = d^3 / (4 * x_new * ann)
   let c = d.mul(d).div(xNew.mul(TWO));
@@ -189,6 +201,9 @@ export function calcPriceImpact(
   amp: BN,
   feeBps: BN,
 ): number | null {
+  // Guard against division by zero
+  if (amountIn.isZero()) return null;
+
   const amountOut = simulateSwap(balIn, balOut, amountIn, amp, feeBps);
   if (!amountOut) return null;
 
@@ -246,12 +261,14 @@ export function calcVirtualPrice(
 }
 
 /**
- * Check if swap would cause excessive imbalance
+ * Check if pool is balanced within acceptable ratio.
+ * Returns true if the pool is balanced (ratio within limit).
+ * Returns false if pool is imbalanced or has zero balance.
  */
-export function checkImbalance(
+export function isBalanced(
   bal0: BN,
   bal1: BN,
-  maxImbalanceRatio: number = 10,
+  maxRatio: number = 10,
 ): boolean {
   if (bal0.isZero() || bal1.isZero()) return false;
 
@@ -259,5 +276,10 @@ export function checkImbalance(
     ? bal0.mul(new BN(100)).div(bal1).toNumber() / 100
     : bal1.mul(new BN(100)).div(bal0).toNumber() / 100;
 
-  return ratio <= maxImbalanceRatio;
+  return ratio <= maxRatio;
 }
+
+/**
+ * @deprecated Use isBalanced instead. This function name was misleading.
+ */
+export const checkImbalance = isBalanced;
